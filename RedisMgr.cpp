@@ -14,29 +14,32 @@ RedisMgr::~RedisMgr() {
 
 bool RedisMgr::Get(const std::string& key, std::string& value)
 {
+	std::cout << "Start to execute command [ GET " << key << "  ]" << std::endl;
     auto connect = _con_pool->getConnection();
-    if (connect == nullptr) return false;
-    auto reply = (redisReply*)redisCommand(connect, "GET %s", key.c_str());
-    if (reply == NULL) {
-        std::cout << "[ GET  " << key << " ] failed" << std::endl;
-        // freeReplyObject首先会对传入的指针检查，如果为空，就不会做任何实际的释放内存的操作
-        freeReplyObject(reply);
-        _con_pool->returnConnection(connect);
-        return false;
-    }
+	if (connect == nullptr) {
+		return false;
+	}
+	auto reply = (redisReply*)redisCommand(connect, "GET %s", key.c_str());
+	if (reply == NULL) {
+		std::cout << "[ GET  " << key << " ] failed" << std::endl;
+		freeReplyObject(reply);
+		_con_pool->returnConnection(connect);
+		return false;
+	}
 
-    if (reply->type != REDIS_REPLY_STRING) {
-        std::cout << "[ GET  " << key << " ] failed" << std::endl;
-        freeReplyObject(reply);
-        _con_pool->returnConnection(connect);
-        return false;
-    }
+	if (reply->type != REDIS_REPLY_STRING) {
+		std::cout << "[ GET  " << key << " ] failed" << std::endl;
+		freeReplyObject(reply);
+		_con_pool->returnConnection(connect);
+		return false;
+	}
 
-    value = reply->str;
-    freeReplyObject(reply);
-    _con_pool->returnConnection(connect);
-    std::cout << "Succeed to execute command [ GET " << key << "  ]" << std::endl;
-    return true;
+	value = reply->str;
+	freeReplyObject(reply);
+
+	std::cout << "Succeed to execute command [ GET " << key << "  ]" << std::endl;
+	_con_pool->returnConnection(connect);
+	return true;
 }
 
 bool RedisMgr::Set(const std::string& key, const std::string& value) {
