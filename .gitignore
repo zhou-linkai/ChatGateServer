@@ -1,12 +1,27 @@
-# Visual Studio 缓存与构建产物
+# Visual Studio 专用
 .vs/
-[Bb]in/
-[Oo]bj/
-x64/
-*.ipch
-*.pdb
-*.ilk
 *.db
-*.tlog
-*.log
+*.sdf
+*.opendb
 *.VC.db
+*.ipch
+
+# 构建输出目录
+x64/
+Debug/
+Release/
+bin/
+obj/
+
+# 编译中间文件
+*.ilk
+*.log
+*.user
+*.pch
+*.pdb
+*.exe
+*.dll
+
+# 其他临时文件
+*.cache
+*.tmp
